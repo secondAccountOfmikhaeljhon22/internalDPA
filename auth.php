@@ -16,8 +16,10 @@ if ($action === 'login') {
     $password = (string) ($_POST['password'] ?? '');
 
     if (Auth::attempt($email, $password)) {
-        Session::setFlash('success', 'Selamat datang di dashboard admin.');
-        header('Location: view/dashboard.php');
+        $user = Auth::user();
+        $roleLabel = $user === null ? 'pengguna' : Auth::roleLabel($user['role']);
+        Session::setFlash('success', 'Selamat datang, ' . $roleLabel . '.');
+        header('Location: view/' . Auth::dashboardPathForRole((string) ($user['role'] ?? '')));
         exit;
     }
 

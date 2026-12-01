@@ -12,7 +12,7 @@ Auth::requireAdmin('login.php');
 Session::start();
 
 $pdo = Database::connection();
-$bidangList = $pdo->query('SELECT id, kode, nama FROM bidang ORDER BY nama')->fetchAll();
+$bidangList = $pdo->query('SELECT id, nama FROM bidang ORDER BY nama')->fetchAll();
 
 $errors = [];
 $old = Session::pullOld();
@@ -40,6 +40,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     if (!is_numeric($old['anggaran']) || (float) $old['anggaran'] < 0) {
         $errors[] = 'Anggaran harus berupa angka tidak negatif.';
+    }
+
+    if ($errors === []) {
+        $duplicateBmd = $pdo->prepare('SELECT COUNT(*) FROM BMD WHERE kode_bmd = ?');
+        $duplicateBmd->execute([$old['kode']]);
+
+        if ((int) $duplicateBmd->fetchColumn() > 0) {
+            $errors[] = 'Kode DPA sudah digunakan pada Master BMD.';
+        }
     }
 
     if ($errors === []) {

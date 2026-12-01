@@ -54,4 +54,31 @@ final class Session
 
         return is_array($old) ? $old : [];
     }
+
+    public static function csrfToken(): string
+    {
+        self::start();
+
+        if (!isset($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+
+        return $_SESSION['csrf_token'];
+    }
+
+    public static function verifyCsrfToken(mixed $token): bool
+    {
+        self::start();
+        $expected = $_SESSION['csrf_token'] ?? null;
+
+        return is_string($token) && is_string($expected) && hash_equals($expected, $token);
+    }
+
+    public static function rotateCsrfToken(): string
+    {
+        self::start();
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+
+        return $_SESSION['csrf_token'];
+    }
 }

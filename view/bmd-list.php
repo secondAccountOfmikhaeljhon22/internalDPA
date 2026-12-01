@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Auth;
 use App\Database;
+use App\Pagination;
 
 require __DIR__ . '/../bootstrap.php';
 
@@ -12,7 +13,7 @@ Auth::requireAdmin('login.php');
 $pdo = Database::connection();
 
 $search = trim((string) ($_GET['q'] ?? ''));
-$perPage = 10;
+$requestedPerPage = (int) ($_GET['per_page'] ?? 10);
 $page = max(1, (int) ($_GET['page'] ?? 1));
 
 $where = '';
@@ -26,6 +27,10 @@ if ($search !== '') {
 $countStatement = $pdo->prepare('SELECT COUNT(*) FROM BMD m ' . $where);
 $countStatement->execute($params);
 $total = (int) $countStatement->fetchColumn();
+
+$pagination = Pagination::resolvePageSize($total, $requestedPerPage);
+$perPageOptions = $pagination['options'];
+$perPage = $pagination['per_page'];
 
 $pages = max(1, (int) ceil($total / $perPage));
 $page = min($page, $pages);
@@ -42,7 +47,14 @@ $statement = $pdo->prepare($sql);
 $statement->execute($params);
 $rows = $statement->fetchAll();
 
-$queryPart = $search !== '' ? 'q=' . rawurlencode($search) . '&' : '';
+$pageUrl = static function (int $targetPage) use ($search, $perPage): string {
+    $query = ['per_page' => $perPage, 'page' => $targetPage];
+    if ($search !== '') {
+        $query['q'] = $search;
+    }
+
+    return 'bmd-list.php?' . http_build_query($query);
+};
 
 $base = '../';
 $title = 'Master BMD';
@@ -54,7 +66,7 @@ require __DIR__ . '/layout/header.php';
 <div class="page-head">
     <div class="breadcrumb"><a href="dashboard.php">Dashboard</a> / Master BMD</div>
     <h1 class="page-title">Master BMD</h1>
-    <p class="page-desc">Data barang milik negara sesuai struktur tabel BMD terbaru.</p>
+    <p class="page-desc">Daftar barang dari tabel BMD. Cari berdasarkan kode atau nama barang, lalu atur jumlah data per halaman.</p>
 </div>
 
 <div class="card">
@@ -62,20 +74,26 @@ require __DIR__ . '/layout/header.php';
         <a href="bmd-create.php" class="btn btn-primary">Tambah BMD</a>
     </div>
 
-    <form method="get" action="bmd-list.php" style="margin-bottom:14px">
-        <div class="form-grid" style="align-items:end">
-            <div class="field">
-                <label for="q">Cari BMD</label>
-                <input type="text" id="q" name="q" placeholder="Kode BMD atau nama barang"
-                       value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>">
-            </div>
-            <div class="field" style="max-width:150px">
-                <button type="submit" class="btn btn-secondary">Cari</button>
-            </div>
+    <form method="get" action="bmd-list.php" class="list-filters">
+        <div class="field list-search">
+            <label for="q">Cari BMD</label>
+            <input type="text" id="q" name="q" placeholder="Kode BMD atau nama barang"
+                   value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>">
+        </div>
+        <div class="field list-page-size">
+            <label for="per_page">Tampilkan</label>
+            <select id="per_page" name="per_page" onchange="this.form.submit()">
+                <?php foreach ($perPageOptions as $option): ?>
+                    <option value="<?= $option ?>" <?= $perPage === $option ? 'selected' : '' ?>>
+                        <?= $option ?> data
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="list-filter-actions">
+            <button type="submit" class="btn btn-secondary">Cari</button>
             <?php if ($search !== ''): ?>
-                <div class="field" style="max-width:150px">
-                    <a href="bmd-list.php" class="btn btn-secondary">Reset</a>
-                </div>
+                <a href="bmd-list.php?per_page=<?= $perPage ?>" class="btn btn-secondary">Reset</a>
             <?php endif; ?>
         </div>
     </form>
@@ -132,14 +150,41 @@ require __DIR__ . '/layout/header.php';
     </div>
 
     <?php if ($pages > 1): ?>
-        <nav style="margin-top:14px">
-            <?php for ($p = 1; $p <= $pages; $p++): ?>
+        <nav class="pagination" aria-label="Navigasi halaman daftar barang">
+            <?php if ($page > 1): ?>
+                <a href="<?= htmlspecialchars($pageUrl($page - 1), ENT_QUOTES, 'UTF-8') ?>" rel="prev">Sebelumnya</a>
+            <?php else: ?>
+                <span class="disabled" aria-disabled="true">Sebelumnya</span>
+            <?php endif; ?>
+
+            <?php
+            $firstPage = max(1, $page - 2);
+            $lastPage = min($pages, $page + 2);
+            ?>
+
+            <?php if ($firstPage > 1): ?>
+                <a href="<?= htmlspecialchars($pageUrl(1), ENT_QUOTES, 'UTF-8') ?>">1</a>
+                <?php if ($firstPage > 2): ?><span class="ellipsis" aria-hidden="true">…</span><?php endif; ?>
+            <?php endif; ?>
+
+            <?php for ($p = $firstPage; $p <= $lastPage; $p++): ?>
                 <?php if ($p === $page): ?>
-                    <span class="badge"><?= $p ?></span>
+                    <span class="current" aria-current="page"><?= $p ?></span>
                 <?php else: ?>
-                    <a href="bmd-list.php?<?= htmlspecialchars($queryPart, ENT_QUOTES, 'UTF-8') ?>page=<?= $p ?>"><?= $p ?></a>
+                    <a href="<?= htmlspecialchars($pageUrl($p), ENT_QUOTES, 'UTF-8') ?>"><?= $p ?></a>
                 <?php endif; ?>
             <?php endfor; ?>
+
+            <?php if ($lastPage < $pages): ?>
+                <?php if ($lastPage < $pages - 1): ?><span class="ellipsis" aria-hidden="true">…</span><?php endif; ?>
+                <a href="<?= htmlspecialchars($pageUrl($pages), ENT_QUOTES, 'UTF-8') ?>"><?= $pages ?></a>
+            <?php endif; ?>
+
+            <?php if ($page < $pages): ?>
+                <a href="<?= htmlspecialchars($pageUrl($page + 1), ENT_QUOTES, 'UTF-8') ?>" rel="next">Selanjutnya</a>
+            <?php else: ?>
+                <span class="disabled" aria-disabled="true">Selanjutnya</span>
+            <?php endif; ?>
         </nav>
     <?php endif; ?>
 

@@ -111,7 +111,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $realisasi = $pdo->prepare('SELECT COUNT(*) FROM bmd_realisasi WHERE bmd_id = ?');
             $realisasi->execute([$deleteId]);
-            $pengajuan = $pdo->prepare("SELECT COUNT(*) FROM pengajuan WHERE jenis = 'bmd' AND ref_id = ?");
+            $pengajuan = $pdo->prepare("SELECT COUNT(*) FROM pengajuan WHERE jenis IN ('bmd', 'pemeliharaan') AND ref_id = ?");
             $pengajuan->execute([$deleteId]);
 
             if ((int) $realisasi->fetchColumn() > 0 || (int) $pengajuan->fetchColumn() > 0) {
@@ -139,6 +139,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     $errors = $validate($old, $pdo);
+
+    if ($errors === []) {
+        $duplicateDpa = $pdo->prepare('SELECT COUNT(*) FROM dpa WHERE kode = ?');
+        $duplicateDpa->execute([trim($old['kode_bmd'])]);
+
+        if ((int) $duplicateDpa->fetchColumn() > 0) {
+            $errors[] = 'Kode BMD sudah digunakan pada Master DPA.';
+        }
+    }
 
     if ($errors === []) {
         $params = [

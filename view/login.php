@@ -9,13 +9,14 @@ require __DIR__ . '/../bootstrap.php';
 
 Session::start();
 
-if (Auth::user() !== null) {
-    header('Location: dashboard.php');
+$user = Auth::user();
+if ($user !== null) {
+    header('Location: ' . Auth::dashboardPathForRole($user['role']));
     exit;
 }
 
 $base = '../';
-$title = 'Login Admin';
+$title = 'Login';
 $old = Session::pullOld();
 
 require __DIR__ . '/layout/header.php';
@@ -24,8 +25,8 @@ require __DIR__ . '/layout/header.php';
 <div class="login-page">
     <div class="login-box">
         <div class="card">
-            <h1 class="login-title">Login Admin</h1>
-            <p class="login-sub">Masuk untuk menginput Master DPA dan Master BMD.</p>
+            <h1 class="login-title">Login</h1>
+            <p class="login-sub">Masuk menggunakan akun yang terdaftar.</p>
 
             <form method="post" action="<?= htmlspecialchars($base, ENT_QUOTES, 'UTF-8') ?>auth.php">
                 <input type="hidden" name="action" value="login">
@@ -58,7 +59,7 @@ require __DIR__ . '/layout/header.php';
                 </div>
             </form>
 
-            <p class="login-note">Akun awal: <strong>admin@internaldpa.local</strong> / <strong>admin123</strong></p>
+            <p class="login-note">Akun awal Admin: <strong>admin@internaldpa.local</strong> / <strong>admin123</strong></p>
         </div>
     </div>
 </div>
