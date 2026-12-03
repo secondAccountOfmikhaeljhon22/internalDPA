@@ -2,13 +2,12 @@
 
 declare(strict_types=1);
 
-use App\Auth;
 use App\Database;
+use App\Guard\AccessGuard;
 
 require __DIR__ . '/../bootstrap.php';
 
-Auth::requireAdmin('login.php');
-$user = Auth::user();
+$user = AccessGuard::requireAdmin('login.php');
 $pdo = Database::connection();
 
 $dpaCount = (int) $pdo->query('SELECT COUNT(*) FROM dpa')->fetchColumn();
@@ -129,7 +128,7 @@ require __DIR__ . '/layout/header.php';
             ) ?> menunggu</span>
         </div>
         <div class="table-wrap">
-            <table class="data-table">
+            <table class="data-table table table-hover align-middle mb-0">
                 <thead>
                 <tr><th>Pengajuan</th><th>Pemohon</th><th>Tahap</th><th>Diajukan</th></tr>
                 </thead>

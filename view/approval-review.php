@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 use App\Auth;
 use App\Database;
+use App\Guard\AccessGuard;
 use App\Session;
 
 require __DIR__ . '/../bootstrap.php';
 
 $approvalRoles = ['verifikator_pertama', 'verifikator_kedua', 'acceptor'];
-Auth::requireRoles($approvalRoles, 'login.php');
+$user = AccessGuard::requireRoles($approvalRoles, 'login.php');
 Session::start();
 
-$user = Auth::user();
 $stageByRole = [
     'verifikator_pertama' => [
         'status' => 'menunggu_verifikasi_pertama',
@@ -192,7 +192,7 @@ require __DIR__ . '/layout/header.php';
 
 <div class="card">
     <h2 class="card-title">Ringkasan Pengajuan</h2>
-    <table>
+    <table class="table align-middle mb-0">
         <tbody>
         <tr><th>Nomor</th><td><?= htmlspecialchars((string) $request['nomor'], ENT_QUOTES, 'UTF-8') ?></td></tr>
         <tr><th>Jenis</th><td><?= htmlspecialchars(ucfirst((string) $request['jenis']), ENT_QUOTES, 'UTF-8') ?></td></tr>
@@ -210,7 +210,7 @@ require __DIR__ . '/layout/header.php';
     <div class="card" style="margin-top:18px">
         <h2 class="card-title">Data Realisasi</h2>
         <div class="table-wrap">
-            <table>
+            <table class="table table-hover align-middle mb-0">
                 <thead>
                 <tr><th>Kegiatan</th><th>Sub-kegiatan (Kode DPA)</th><th>Tahun</th><th>Anggaran</th><th>Realisasi</th></tr>
                 </thead>
@@ -234,7 +234,7 @@ require __DIR__ . '/layout/header.php';
     <div class="card" style="margin-top:18px">
         <h2 class="card-title">Riwayat Keputusan</h2>
         <div class="table-wrap">
-            <table>
+            <table class="table table-hover align-middle mb-0">
                 <thead>
                 <tr><th>Tahap</th><th>Keputusan</th><th>Petugas</th><th>Catatan</th><th>Waktu</th></tr>
                 </thead>

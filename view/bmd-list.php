@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-use App\Auth;
 use App\Database;
+use App\Guard\AccessGuard;
 use App\Pagination;
 
 require __DIR__ . '/../bootstrap.php';
 
-Auth::requireAdmin('login.php');
+AccessGuard::requireAdmin('login.php');
 
 $pdo = Database::connection();
 
@@ -99,7 +99,7 @@ require __DIR__ . '/layout/header.php';
     </form>
 
     <div class="table-wrap">
-        <table>
+        <table class="table table-hover align-middle mb-0">
             <thead>
             <tr>
                 <th>No.</th>

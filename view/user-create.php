@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 use App\Auth;
 use App\Database;
+use App\Guard\AccessGuard;
 use App\Session;
 
 require __DIR__ . '/../bootstrap.php';
 
-Auth::requireAdmin('login.php');
+AccessGuard::requireAdmin('login.php');
 Session::start();
 
 $pdo = Database::connection();
@@ -201,7 +202,7 @@ require __DIR__ . '/layout/header.php';
 <div class="card" style="margin-top:18px">
     <h2 class="card-title">Akun Terdaftar</h2>
     <div class="table-wrap">
-        <table>
+        <table class="table table-hover align-middle mb-0">
             <thead>
             <tr><th>Nama Akun</th><th>Peran</th><th>Pegawai</th><th>NIP</th><th>Bidang</th><th>Email Login</th><th>Status</th></tr>
             </thead>

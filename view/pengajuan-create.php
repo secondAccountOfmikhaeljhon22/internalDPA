@@ -2,16 +2,14 @@
 
 declare(strict_types=1);
 
-use App\Auth;
 use App\Database;
+use App\Guard\AccessGuard;
 use App\Session;
 
 require __DIR__ . '/../bootstrap.php';
 
-Auth::requireBidang('login.php');
+$user = AccessGuard::requireBidang('login.php');
 Session::start();
-
-$user = Auth::user();
 $pdo = Database::connection();
 $bidangId = (int) $user['bidang_id'];
 $errors = [];

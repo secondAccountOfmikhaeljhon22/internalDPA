@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-use App\Auth;
 use App\Database;
+use App\Guard\AccessGuard;
 use App\Session;
 
 require __DIR__ . '/../bootstrap.php';
 
-Auth::requireAdmin('login.php');
+AccessGuard::requireAdmin('login.php');
 Session::start();
 
 $pdo = Database::connection();

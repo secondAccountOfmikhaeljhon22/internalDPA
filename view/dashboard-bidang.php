@@ -2,13 +2,12 @@
 
 declare(strict_types=1);
 
-use App\Auth;
 use App\Database;
+use App\Guard\AccessGuard;
 
 require __DIR__ . '/../bootstrap.php';
 
-Auth::requireBidang('login.php');
-$user = Auth::user();
+$user = AccessGuard::requireBidang('login.php');
 $pdo = Database::connection();
 $bidangId = (int) $user['bidang_id'];
 
@@ -134,7 +133,7 @@ require __DIR__ . '/layout/header.php';
             <a class="text-link" href="pengajuan-create.php">Buat pengajuan <span aria-hidden="true">+</span></a>
         </div>
         <div class="table-wrap">
-            <table class="data-table">
+            <table class="data-table table table-hover align-middle mb-0">
                 <thead>
                 <tr><th>Nomor / BMD</th><th>Uraian</th><th>Status</th><th>Tanggal</th><th></th></tr>
                 </thead>
@@ -211,7 +210,7 @@ require __DIR__ . '/layout/header.php';
         <a class="text-link" href="realisasi-list.php">Lihat semua <span aria-hidden="true">→</span></a>
     </div>
     <div class="table-wrap">
-        <table class="data-table">
+        <table class="data-table table table-hover align-middle mb-0">
             <thead>
             <tr><th>Pengajuan / Barang</th><th>Kegiatan</th><th>Kode DPA</th><th>Tahun</th><th>Anggaran</th><th>Realisasi</th></tr>
             </thead>

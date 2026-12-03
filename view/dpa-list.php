@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use App\Auth;
 use App\Database;
+use App\Guard\AccessGuard;
 
 require __DIR__ . '/../bootstrap.php';
 
-Auth::requireAdmin('login.php');
+AccessGuard::requireAdmin('login.php');
 
 $rows = Database::connection()->query(
     'SELECT d.id, d.kode, d.nama, d.tahun, d.anggaran, d.status, d.created_at, b.nama AS bidang
@@ -35,7 +35,7 @@ require __DIR__ . '/layout/header.php';
     </div>
 
     <div class="table-wrap">
-        <table>
+        <table class="table table-hover align-middle mb-0">
             <thead>
             <tr>
                 <th>Kode</th>

@@ -14,7 +14,6 @@ $user = Auth::user();
 $flash = Session::pullFlash();
 $stylesheetVersion = (string) filemtime(__DIR__ . '/../../assets/css/app.css');
 $brandImageUrl = $base . 'assets/images/bapperida-logo.png?v=' . rawurlencode((string) filemtime(__DIR__ . '/../../assets/images/bapperida-logo.png'));
-$userInitial = $user === null ? '' : strtoupper(substr($user['nama'], 0, 1));
 
 ?>
 <!doctype html>
@@ -24,6 +23,7 @@ $userInitial = $user === null ? '' : strtoupper(substr($user['nama'], 0, 1));
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?> · Internal DPA</title>
     <link rel="icon" type="image/png" sizes="96x96" href="<?= htmlspecialchars($brandImageUrl, ENT_QUOTES, 'UTF-8') ?>">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
     <link rel="stylesheet" href="<?= htmlspecialchars($base, ENT_QUOTES, 'UTF-8') ?>assets/css/app.css?v=<?= htmlspecialchars($stylesheetVersion, ENT_QUOTES, 'UTF-8') ?>">
 </head>
 <body>
@@ -38,14 +38,18 @@ $userInitial = $user === null ? '' : strtoupper(substr($user['nama'], 0, 1));
                 </span>
             </a>
 
-            <div class="sidebar-profile">
-                <span class="profile-avatar"><?= htmlspecialchars($userInitial, ENT_QUOTES, 'UTF-8') ?></span>
+            <a href="profile.php" class="sidebar-profile <?= $active === 'profile' ? 'active' : '' ?>" <?= $active === 'profile' ? 'aria-current="page"' : '' ?>>
+                <span class="profile-avatar" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <circle cx="12" cy="8" r="4"></circle>
+                        <path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path>
+                    </svg>
+                </span>
                 <span class="profile-copy">
                     <strong><?= htmlspecialchars($user['nama'], ENT_QUOTES, 'UTF-8') ?></strong>
-                    <small><?= htmlspecialchars(Auth::roleLabel($user['role']), ENT_QUOTES, 'UTF-8') ?></small>
+                    <small>Profil akun</small>
                 </span>
-                <span class="profile-indicator" aria-label="Akun aktif"></span>
-            </div>
+            </a>
 
             <nav class="sidebar-nav" aria-label="Navigasi utama">
                 <?php if ($user['role'] === 'bidang'): ?>
@@ -77,6 +81,12 @@ $userInitial = $user === null ? '' : strtoupper(substr($user['nama'], 0, 1));
                     <a href="bmd-list.php" class="sidebar-link <?= $active === 'bmd' ? 'active' : '' ?>" <?= $active === 'bmd' ? 'aria-current="page"' : '' ?>>
                         <span class="nav-icon" aria-hidden="true">▣</span><span>Master BMD</span>
                     </a>
+                    <a href="export-data.php" class="sidebar-link <?= $active === 'export-data' ? 'active' : '' ?>" <?= $active === 'export-data' ? 'aria-current="page"' : '' ?>>
+                        <span class="nav-icon" aria-hidden="true">⇩</span><span>Export Data</span>
+                    </a>
+                    <a href="import-data.php" class="sidebar-link <?= $active === 'import-data' ? 'active' : '' ?>" <?= $active === 'import-data' ? 'aria-current="page"' : '' ?>>
+                        <span class="nav-icon" aria-hidden="true">⇧</span><span>Import Data</span>
+                    </a>
 
                     <span class="nav-section-label">LAPORAN &amp; AKUN</span>
                     <a href="realisasi-list.php" class="sidebar-link <?= $active === 'realisasi-disetujui' ? 'active' : '' ?>" <?= $active === 'realisasi-disetujui' ? 'aria-current="page"' : '' ?>>
@@ -91,6 +101,21 @@ $userInitial = $user === null ? '' : strtoupper(substr($user['nama'], 0, 1));
                 <a href="health.php" class="sidebar-link <?= $active === 'health' ? 'active' : '' ?>">
                     <span class="nav-icon" aria-hidden="true">◉</span><span>Status Sistem</span>
                 </a>
+                <a href="profile.php" class="sidebar-link mobile-profile-link <?= $active === 'profile' ? 'active' : '' ?>" <?= $active === 'profile' ? 'aria-current="page"' : '' ?>>
+                    <span class="nav-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false">
+                            <circle cx="12" cy="8" r="4"></circle>
+                            <path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path>
+                        </svg>
+                    </span>
+                    <span><?= htmlspecialchars($user['nama'], ENT_QUOTES, 'UTF-8') ?></span>
+                </a>
+                <form class="mobile-nav-logout-form" method="post" action="<?= htmlspecialchars($base, ENT_QUOTES, 'UTF-8') ?>auth.php">
+                    <input type="hidden" name="action" value="logout">
+                    <button type="submit" class="sidebar-link mobile-nav-logout">
+                        <span class="nav-icon" aria-hidden="true">↪</span><span>Keluar</span>
+                    </button>
+                </form>
             </nav>
 
             <div class="sidebar-bottom">
@@ -109,10 +134,6 @@ $userInitial = $user === null ? '' : strtoupper(substr($user['nama'], 0, 1));
                 <div class="topbar-page">
                     <span class="topbar-kicker">SISTEM PENGELOLAAN INTERNAL</span>
                     <strong><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></strong>
-                </div>
-                <div class="topbar-tools">
-                    <span class="topbar-date"><?= htmlspecialchars(date('d M Y'), ENT_QUOTES, 'UTF-8') ?></span>
-                    <span class="topbar-avatar"><?= htmlspecialchars($userInitial, ENT_QUOTES, 'UTF-8') ?></span>
                 </div>
             </header>
 

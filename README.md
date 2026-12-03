@@ -10,16 +10,20 @@ internalDPA/
 ├── .env                    # konfigurasi lokal (jangan di-commit)
 ├── .env.example            # contoh konfigurasi
 ├── .htaccess               # menolak akses langsung ke .env di Apache
-├── assets/css/app.css      # gaya visual portal pemerintahan sederhana
+├── assets/css/app.css      # tema custom di atas Bootstrap 5
 ├── auth.php                # proses login/logout
 ├── bootstrap.php           # loader .env + autoloader App\
 ├── migrate.php             # CLI runner migrasi
 ├── migrations/             # file SQL berurutan
 ├── router.php              # menolak file sensitif di PHP built-in server
 ├── src/
-│   ├── Auth.php            # autentikasi dan otorisasi seluruh peran
+│   ├── Auth.php            # autentikasi dan konteks session pengguna
+│   ├── Guard/
+│   │   └── AccessGuard.php # guard akses berbasis role dan keterkaitan akun
 │   ├── Database.php        # koneksi PDO + pengecekan health
 │   ├── Migrator.php        # eksekutor migration SQL
+│   ├── SpreadsheetImporter.php # pembaca workbook Excel
+│   ├── DataImportService.php # validasi dan penyimpanan import BMD/DPA
 │   └── Session.php         # flash message + old input
 ├── view/
 │   ├── layout/             # header & footer bersama
@@ -29,13 +33,27 @@ internalDPA/
 │   ├── dashboard-approval.php # antrean verifikator dan acceptor
 │   ├── approval-review.php # tinjau dan putuskan pengajuan
 │   ├── realisasi-list.php  # daftar realisasi yang sudah disetujui
+│   ├── export-data.php     # pratinjau dataset dan ekspor workbook Excel
+│   ├── import-data.php     # pratinjau isi lembar workbook .xls/.xlsx
+│   ├── import-create.php   # pratinjau dan konfirmasi import BMD/DPA
 │   ├── dpa-create.php      # form input Master DPA (alur 1.1)
 │   ├── dpa-list.php        # daftar Master DPA
 │   ├── bmd-create.php      # form tambah/edit + proses hapus BMD (alur 2.1)
 │   ├── bmd-list.php        # daftar BMD: pencarian, pagination, aksi
 │   └── health.php          # halaman status aplikasi & database
+├── samples/
+│   └── import-bmd-demo.xlsx # workbook contoh untuk uji import BMD
 └── index.php               # redirect ke view/login.php
 ```
+
+Halaman yang memerlukan otorisasi memanggil `AccessGuard::requireAdmin()`,
+`AccessGuard::requireBidang()`, atau `AccessGuard::requireRoles()` setelah
+bootstrap. Guard menolak akses yang tidak sesuai dan mengembalikan konteks
+pengguna yang sudah lolos pemeriksaan untuk dipakai halaman.
+
+Bootstrap 5.3.9 dimuat dari jsDelivr pada layout bersama; koneksi internet
+diperlukan agar stylesheet Bootstrap tersedia. Tema lokal tetap dimuat setelah
+Bootstrap untuk mempertahankan identitas visual aplikasi.
 
 ## Migrasi database
 
@@ -122,6 +140,25 @@ bisa dibuka langsung di `http://localhost:8000/view/health.php`.
   setelah status pengajuan menjadi `disetujui`, dengan pilihan jumlah data
   bertahap (5, 10, 20, lalu naik 10 saat halaman aktif mencakup semua data) dan
   navigasi halaman dinamis.
+- **Export Data** — Admin/Superadmin dapat melihat pratinjau tabel untuk
+  dataset Bidang, DPA, BMD, Realisasi, Pengajuan, Persetujuan, dan alur
+  pengajuan disetujui, lalu mengunduh seluruh dataset tersebut sebagai lembar
+  terpisah dalam satu file
+  Excel (.xls). Kolom ID internal disembunyikan dari pratinjau aplikasi, tetapi
+  tetap disertakan dalam file Excel. Filter waktu mendukung semua data (default),
+  hari ini, satu minggu, satu bulan, dan rentang custom; filter diterapkan pada
+  pratinjau dan file unduhan. Laporan Alur Pengajuan Disetujui merangkum data
+  pengajuan, realisasi, serta nama, keputusan, waktu, dan catatan Verifikator 1,
+  Verifikator 2, dan Acceptor. Master BMD tidak memiliki tanggal pencatatan,
+  sehingga selalu menampilkan semua data. Lembar dataset besar dibagi otomatis
+  sesuai batas baris Excel.
+- **Import Data** — Admin/Superadmin dapat membaca workbook .xlsx dan file
+  Excel XML .xls hasil ekspor aplikasi. Import BMD dan DPA memvalidasi setiap
+  baris, referensi Bidang, serta duplikasi kode sebelum konfirmasi. Penyimpanan
+  dilakukan atomik; jika ada kode BMD/DPA yang sudah dipakai, seluruh import
+  dibatalkan. Akun User belum diaktifkan karena alur password impor belum
+  ditentukan. Workbook contoh BMD tersedia di `samples/import-bmd-demo.xlsx`.
+  Mode pratinjau workbook tetap tidak mengubah database.
 
 Tampilan dibuat sederhana ala portal pemerintahan: header biru tua dengan aksen
 merah, kartu menu, tabel data, dan form tanpa framework frontend.

@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 use App\Auth;
 use App\Database;
+use App\Guard\AccessGuard;
 
 require __DIR__ . '/../bootstrap.php';
 
 $approvalRoles = ['verifikator_pertama', 'verifikator_kedua', 'acceptor'];
-Auth::requireRoles($approvalRoles, 'login.php');
-
-$user = Auth::user();
+$user = AccessGuard::requireRoles($approvalRoles, 'login.php');
 $statusByRole = [
     'verifikator_pertama' => 'menunggu_verifikasi_pertama',
     'verifikator_kedua' => 'menunggu_verifikasi_kedua',
@@ -99,7 +98,7 @@ require __DIR__ . '/layout/header.php';
         <span class="counter-pill"><?= number_format($pendingCount, 0, ',', '.') ?> menunggu</span>
     </div>
     <div class="table-wrap">
-        <table class="data-table">
+        <table class="data-table table table-hover align-middle mb-0">
             <thead>
             <tr><th>Nomor pengajuan</th><th>Pemohon / Bidang</th><th>Barang</th><th>Uraian</th><th>Diajukan</th><th></th></tr>
             </thead>

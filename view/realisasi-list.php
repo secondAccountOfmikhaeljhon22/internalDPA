@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 use App\Auth;
 use App\Database;
+use App\Guard\AccessGuard;
 use App\Pagination;
 
 require __DIR__ . '/../bootstrap.php';
 
-Auth::requireRoles(['bidang', 'admin', 'superadmin'], 'login.php');
-$user = Auth::user();
+$user = AccessGuard::requireRoles(['bidang', 'admin', 'superadmin'], 'login.php');
 
 if ($user['role'] === 'bidang') {
-    Auth::requireBidang('login.php');
+    $user = AccessGuard::requireBidang('login.php');
 }
 
 $pdo = Database::connection();
@@ -103,7 +103,7 @@ require __DIR__ . '/layout/header.php';
     </form>
 
     <div class="table-wrap">
-        <table>
+        <table class="table table-hover align-middle mb-0">
             <thead>
             <tr>
                 <th>No.</th>
